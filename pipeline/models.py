@@ -1,4 +1,4 @@
-"""Train the tutorial's classifier on MNLI premise/hypothesis pairs.
+"""Retained Project 2 LSTM baseline for Project 3 comparisons.
 
 SoftmaxRegressor comes from part2/clslib.py. Training, evaluation, loading, and
 prediction follow part2/experiment.py, using our paired dataset and encoders.
@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader
 from tqdm.auto import tqdm
 
 from .embeddings import PretrainedEmbeddings
-from .encoders import EmbedAndPoolEncoder, LSTMEncoder, PairEncoder
+from .encoders import LSTMEncoder, PairEncoder
 from .sequences import LabelledCorpus, collate_labelled_texts
 from .tokenization import Tokenizer, tokenize_pairs
 
@@ -192,12 +192,7 @@ def train(
     encoder_args = dict(enc_kwargs)
     pair_features = encoder_args.pop("pair_features", "concat")  # P2: pair-level option, not a sentence-encoder argument
 
-    if enc_type == "embed-and-pool":
-        encoder = EmbedAndPoolEncoder(
-            embedding_matrix=torch.tensor(emb_model.vectors, dtype=torch.float32),
-            **encoder_args,
-        )
-    elif enc_type == "lstm":
+    if enc_type == "lstm":
         encoder = LSTMEncoder(
             embedding_matrix=torch.tensor(emb_model.vectors, dtype=torch.float32),
             **encoder_args,
@@ -244,12 +239,7 @@ def load(path, emb_model: PretrainedEmbeddings, device="cpu"):
     encoder_args = dict(args["enc_kwargs"])
     pair_features = encoder_args.pop("pair_features", "concat")  # P2: same as in train()
 
-    if args["enc_type"] == "embed-and-pool":
-        encoder = EmbedAndPoolEncoder(
-            embedding_matrix=torch.tensor(emb_model.vectors, dtype=torch.float32),
-            **encoder_args,
-        )
-    elif args["enc_type"] == "lstm":
+    if args["enc_type"] == "lstm":
         encoder = LSTMEncoder(
             embedding_matrix=torch.tensor(emb_model.vectors, dtype=torch.float32),
             **encoder_args,
@@ -293,7 +283,3 @@ def predict_logprobs(model: SoftmaxRegressor, tokenizer: Tokenizer, pairs, batch
 def predict_probabilities(model, tokenizer, pairs, batch_size=64, device="cpu"):
     """Return probabilities in MNLI label order: entailment, neutral, contradiction."""
     return np.exp(predict_logprobs(model, tokenizer, pairs, batch_size, device))  #reuse existing probability exports
-
-
-# TODO(Project 2): add any early stopping only with a separate development split
-# inside training data; keep the outer fold available for evaluation.

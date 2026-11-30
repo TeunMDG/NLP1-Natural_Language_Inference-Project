@@ -224,3 +224,5 @@ def load_saved_folds(input_dir, dataset=None):
             "validation_ids": val_ids,
         }
     return subset, folds
+
+# Project 3 additions live in part3_data.py; these saved-fold helpers are reused unchanged.

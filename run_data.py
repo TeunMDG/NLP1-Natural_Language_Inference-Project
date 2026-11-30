@@ -1,4 +1,4 @@
-"""Prepare the MNLI subset and grouped folds for Project 2."""
+"""Rebuild the original MNLI manifest reused by Project 3, if it is missing."""
 
 from pathlib import Path
 from pprint import pprint

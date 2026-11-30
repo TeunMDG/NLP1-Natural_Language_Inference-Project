@@ -1,7 +1,7 @@
-"""Part 2 sentence encoders and our MNLI pair wrapper.
+"""Retained LSTM encoder and MNLI pair wrapper for Project 3 baselines.
 
-Source: nlp1-student/part2/clslib.py (EmbedAndPoolEncoder and LSTMEncoder),
-also demonstrated in part2/tutorial.ipynb. These sentence encoders retain the
+Source: nlp1-student/part2/clslib.py:LSTMEncoder,
+also demonstrated in part2/tutorial.ipynb. The LSTM retains the
 course computation and constructor arguments; docstrings/comments are shortened.
 PairEncoder is our addition for premise/hypothesis inputs, marked inline below.
 
@@ -11,37 +11,6 @@ Course license: licenses/NLP1-COURSE-LICENSE (Apache-2.0).
 import torch
 import torch.nn as nn
 from torch.nn.utils.rnn import pack_padded_sequence
-
-
-class EmbedAndPoolEncoder(nn.Module):
-    # like tutorial
-
-    def __init__(self, embedding_matrix, average_pool=True, padding_idx=0, freeze_embeddings=True):
-        super().__init__()
-        self.average_pool = average_pool
-        self.embedding = nn.Embedding.from_pretrained(
-            embedding_matrix,
-            freeze=freeze_embeddings,
-            padding_idx=padding_idx,
-        )
-
-    @property
-    def enc_dim(self):
-        return self.embedding.embedding_dim
-
-    @property
-    def pad_idx(self):
-        return self.embedding.padding_idx
-
-    def forward(self, x):
-        #Map IDs van shape (batch_size, max_seq_length) naar 1 vector
-        e = self.embedding(x)
-        if self.average_pool: #
-            den = torch.sum(x.ne(self.embedding.padding_idx), dim=-1, keepdim=True).clamp_min(1)
-        else:
-            den = 1
-        h = torch.sum(e, -2) / den
-        return h
 
 
 class LSTMEncoder(nn.Module):
@@ -89,7 +58,7 @@ class LSTMEncoder(nn.Module):
         return final_hidden
 
 
-class PairEncoder(nn.Module):  # MNLI addition: wrap either tutorial sentence encoder.
+class PairEncoder(nn.Module):  # MNLI addition: wrap the retained tutorial LSTM encoder.
     # encode premise en hypothese los met dezelfde encoder, combineer daarna.
     # features="concat":    [p; h]                      (2 x enc_dim)
     # features="infersent": [p; h; |p-h|; p*h]          (4 x enc_dim), Conneau et al. 2017 (D-015)
