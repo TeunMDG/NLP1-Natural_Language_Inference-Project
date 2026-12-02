@@ -61,3 +61,22 @@ uv run python -m unittest discover -s tests -v
 ```
 
 They use local fixtures and fake generation. They do not run the full project.
+## Running on Snellius
+
+The runs reported in the slides were done on Snellius (`gpu_a100`). Order:
+
+```bash
+sbatch jobs/part3_generate.sh      # prompt grid
+sbatch jobs/part3_train.sh         # LoRA grid
+python run_part3.py select ...     # then prepare --final and final --method lora --retrain
+sbatch jobs/p3_eval.sh             # 0-shot / few-shot / LoRA on matched, mismatched, fold 0, HANS
+sbatch jobs/p3_paraphrase.sh       # DIPPER candidates (50 per label)
+sbatch jobs/p3_extra.sh            # paraphrase scoring + P1/P2 baselines on all sets
+```
+
+Things we had to fix on the cluster:
+
+- `uv pip install sentencepiece tiktoken protobuf` and `python -m nltk.downloader punkt_tab` (DIPPER tokenizer and sentence splitting).
+- GloVe is not downloadable from the compute nodes, so copy `glove.2024.wikigiga.50d.zip` to `resources/embeddings/` yourself.
+- `data/development/config.json` stores the manifest path from the machine that ran `prepare`. If that path does not exist, make a link with exactly that name to `results/data/mnli-n50000-seed0/manifest.json` in the repo root (the overlap baseline reads it to check the folds).
+- `p3_extra.sh` marks every changed paraphrase as accepted so that all of them are scored (consistency as in the tutorial); unchanged ones are left out. Paraphrase quality was checked by hand on a small random sample.
